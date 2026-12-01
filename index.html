@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Te va a reemplazar la IA?</title>
+<meta name="description" content="Responde 5 preguntas en 2 minutos y recibe tu plan de acción personalizado con inteligencia artificial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     CONFIGURACIÓN — cambia esto antes de publicar
+     (los valores reales están en el objeto CONFIG del <script>)
+     ========================================================= */
+  :root{
+    --bg:#0b0b0f; --card:#15151c; --line:#2a2a35; --text:#f4f4f6; --muted:#9a9aab;
+    --accent:#d7ff3a; --accent-ink:#0b0b0f; --danger:#ff4d4d; --warn:#ffb020; --ok:#3ddc97;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100dvh;display:flex;justify-content:center}
+  .app{width:100%;max-width:480px;padding:20px 16px 40px;display:flex;flex-direction:column;min-height:100dvh}
+  h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+  .brand{font-size:13px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:28px}
+  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
+  .screen{display:none;flex-direction:column;flex:1;animation:in .35s ease}
+  .screen.active{display:flex}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:600;color:var(--danger);border:1px solid var(--danger);border-radius:99px;padding:5px 11px;margin-bottom:18px}
+  .hero h1{font-size:40px;line-height:1.02;margin-bottom:16px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--muted);font-size:17px;line-height:1.5;margin-bottom:24px}
+  .bullets{list-style:none;display:grid;gap:10px;margin-bottom:28px}
+  .bullets li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+  .qnum{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:8px}
+  .screen h2{font-size:26px;line-height:1.15;margin-bottom:8px}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .opts{display:grid;gap:10px;margin-bottom:20px}
+  .opt{all:unset;cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;font-size:16px;display:flex;gap:12px;align-items:center;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:#44444f}
+  .opt .ic{font-size:20px;width:26px;text-align:center}
+  .opt.sel{border-color:var(--accent);background:#1c2008}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .btn{all:unset;cursor:pointer;text-align:center;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;border-radius:14px;padding:17px 18px;margin-top:auto;font-family:"Space Grotesk",sans-serif;transition:opacity .15s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.35;pointer-events:none}
+  .btn.ghost{background:transparent;color:var(--muted);font-weight:500;font-size:14px;padding:12px;margin-top:6px}
+  input[type=text],input[type=email],input[type=tel]{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:15px;color:var(--text);font-size:16px;font-family:inherit;margin-bottom:12px}
+  input:focus{outline:none;border-color:var(--accent)}
+  label.f{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.45;margin:6px 0 12px}
+  .check input{margin-top:3px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+  .err{color:var(--danger);font-size:13px;min-height:18px;margin-bottom:8px}
+  .lock{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+  /* Results */
+  .meter{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;text-align:center}
+  .meter .big{font-size:64px;font-weight:700;line-height:1}
+  .meter .lvl{font-weight:700;margin-top:6px;font-size:18px}
+  .bar{height:10px;border-radius:10px;background:linear-gradient(90deg,var(--ok),var(--warn),var(--danger));position:relative;margin:18px 0 6px}
+  .bar b{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--text);border:3px solid var(--bg);transform:translateX(-50%);transition:left 1s ease}
+  .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  .block h3{font-size:18px;margin-bottom:10px}
+  .block p,.block li{font-size:15px;line-height:1.55;color:#d6d6de}
+  .block ul{padding-left:18px;display:grid;gap:6px}
+  .block.hl{border-color:var(--accent)}
+  .prompt{background:#0e0e13;border:1px dashed #3a3a46;border-radius:12px;padding:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;color:#e9e9ee;margin:10px 0}
+  .copy{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:var(--accent)}
+  .steps{counter-reset:s;list-style:none;padding:0!important}
+  .steps li{counter-increment:s;padding-left:34px;position:relative;margin-bottom:8px}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .offer{background:linear-gradient(160deg,#1d2208,#15151c 60%);border:1.5px solid var(--accent);border-radius:18px;padding:22px;margin:8px 0 14px}
+  .offer h3{font-size:22px;margin-bottom:8px}
+  .price{font-family:"Space Grotesk";font-size:34px;font-weight:700;margin:12px 0 4px}
+  .price .mxn{font-size:22px;color:#d6d6de;font-weight:500}
+  .offer .btn{display:block;margin-top:14px}
+  .small{font-size:12px;color:var(--muted);line-height:1.5}
+  .loading{align-items:center;justify-content:center;text-align:center;gap:16px}
+  .spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><span id="brandName">Henry Monroy</span><span id="stepLabel"></span></div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <!-- 0. HOOK -->
+  <section class="screen hero active" data-step="0">
+    <span class="tag">⚠️ Diagnóstico gratis · 2 minutos</span>
+    <h1>¿Tu trabajo ya lo puede hacer <em>una IA</em>?</h1>
+    <p class="lead">Responde 5 preguntas rápidas sobre lo que haces todos los días y descubre qué tan expuesto estás — y la acción exacta que puedes tomar <b>hoy</b> para ponerte del lado ganador.</p>
+    <ul class="bullets">
+      <li>📊 Tu índice de exposición a la IA</li>
+      <li>⏱️ Cuántas horas a la semana podrías recuperar</li>
+      <li>🎯 Una acción concreta para hoy, con el prompt listo para copiar</li>
+    </ul>
+    <button class="btn" onclick="go(1)">Empezar mi diagnóstico →</button>
+  </section>
+
+  <!-- 1 -->
+  <section class="screen" data-step="1">
+    <div class="qnum">Pregunta 1 de 5</div>
+    <h2>¿A qué te dedicas?</h2>
+    <p class="hint">Elige la opción más cercana.</p>
+    <div class="opts" data-q="rol" data-type="single"></div>
+    <button class="btn" disabled onclick="go(2)">Siguiente →</button>
+  </section>
+
+  <!-- 2 -->
+  <section class="screen" data-step="2">
+    <div class="qnum">Pregunta 2 de 5</div>
+    <h2>¿En qué se te va la mayor parte del día?</h2>
+    <p class="hint">Elige hasta 3.</p>
+    <div class="opts" data-q="tareas" data-type="multi" data-max="3"></div>
+    <button class="btn" disabled onclick="go(3)">Siguiente →</button>
+  </section>
+
+  <!-- 3 -->
+  <section class="screen" data-step="3">
+    <div class="qnum">Pregunta 3 de 5</div>
+    <h2>¿Cómo generas dinero hoy?</h2>
+    <p class="hint">Tu fuente principal de ingresos.</p>
+    <div class="opts" data-q="ingreso" data-type="single"></div>
+    <button class="btn" disabled onclick="go(4)">Siguiente →</button>
+  </section>
+
+  <!-- 4 -->
+  <section class="screen" data-step="4">
+    <div class="qnum">Pregunta 4 de 5</div>
+    <h2>¿Qué valor aportas tú, como humano, que te hace difícil de reemplazar?</h2>
+    <p class="hint">Lo que tu empresa o tus clientes más te pagan por tener.</p>
+    <div class="opts" data-q="valor" data-type="single"></div>
+    <button class="btn" disabled onclick="go(5)">Siguiente →</button>
+  </section>
+
+  <!-- 5 -->
+  <section class="screen" data-step="5">
+    <div class="qnum">Pregunta 5 de 5</div>
+    <h2>¿Cuánto usas la inteligencia artificial hoy?</h2>
+    <p class="hint">Sé honesto, nadie te juzga.</p>
+    <div class="opts" data-q="uso" data-type="single"></div>
+    <button class="btn" disabled onclick="go(6)">Ver mi resultado →</button>
+  </section>
+
+  <!-- 6. CAPTURA -->
+  <section class="screen" data-step="6">
+    <div class="qnum">✅ Diagnóstico listo</div>
+    <h2>¿A dónde te enviamos tu plan de acción?</h2>
+    <p class="hint">Te mostramos tu resultado aquí mismo y te mandamos una copia + actualizaciones de IA cada semana.</p>
+    <form id="leadForm" novalidate>
+      <label class="f" for="nombre">Nombre</label>
+      <input id="nombre" type="text" autocomplete="given-name" placeholder="Tu nombre" required>
+      <label class="f" for="email">Correo electrónico</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required>
+      <label class="f" for="tel">WhatsApp / celular <span style="opacity:.7">(opcional)</span></label>
+      <input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="+52 55 1234 5678">
+      <label class="check"><input type="checkbox" id="optEmail" checked> <span>Sí, quiero recibir el newsletter semanal de IA y ofertas por correo. Puedo darme de baja cuando quiera.</span></label>
+      <label class="check"><input type="checkbox" id="optSms"> <span>Acepto recibir mensajes por WhatsApp/SMS al número indicado. Pueden aplicar tarifas de mensajes.</span></label>
+      <div class="err" id="err"></div>
+      <button class="btn" type="submit" style="display:block;width:100%">Ver mi resultado ahora →</button>
+      <p class="lock" style="text-align:left;line-height:1.5">🔒 <b>Aviso de privacidad simplificado.</b> [NOMBRE DEL RESPONSABLE], con domicilio en [DOMICILIO], usará tu nombre, correo, celular (si lo das) y tus respuestas para mostrarte y enviarte tu diagnóstico. Solo con las casillas marcadas, también para enviarte el newsletter, ofertas y mensajes por WhatsApp/SMS; puedes desmarcarlas o darte de baja cuando quieras. Tus datos no se venden. Consulta el <a href="aviso-de-privacidad.html" id="privacyLink" target="_blank" rel="noopener" style="color:inherit">aviso de privacidad integral</a>.</p>
+    </form>
+  </section>
+
+  <!-- 7. LOADING -->
+  <section class="screen loading" data-step="7">
+    <div class="spin"></div>
+    <p class="lead" id="loadingTxt">Analizando tus respuestas…</p>
+  </section>
+
+  <!-- 8. RESULTADO -->
+  <section class="screen" data-step="8" id="result"></section>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN — EDITA ESTO
+   ========================================================= */
+const CONFIG = {
+  brand: "Henry Monroy",                        // nombre que aparece arriba
+  instagram: "@Henrymonroy_",
+  // URL de tu Apps Script (Google Sheets) que termina en /exec — ver apps-script-leads.gs
+  // Vacío = modo prueba (el lead se guarda solo en este navegador y no te llega).
+  webhookUrl: "https://script.google.com/macros/s/AKfycbzriFYO0B9ZEFHsW9Ydv81FkdKP23rHOjN9m-W4UaDS1f7V5mF2PJNtrGkkmCAvfH_vng/exec",
+  // Dirección donde publicas aviso-de-privacidad.html (misma carpeta = "aviso-de-privacidad.html")
+  privacyUrl: "aviso-de-privacidad.html",
+  // Producto de pago (Hotmart)
+  offer: {
+    name: "Kit IA Express",
+    price: "$381.64 MXN",                  // $329 + 16% IVA, lo que paga un comprador en México
+    priceMxn: "IVA incluido",
+    anchor: "",                             // precio anterior tachado: ponlo solo si de verdad se vendió a ese precio (ej. "$899 MXN")
+    // Link de pago de Hotmart de cada kit (Productos → tu producto → Links de divulgación → Página de pago).
+    urlsPorRol: {
+      ventas:      "https://pay.hotmart.com/X108754503J",
+      marketing:   "https://pay.hotmart.com/F108754522V",
+      admin:       "https://pay.hotmart.com/D108754542M",
+      soporte:     "https://pay.hotmart.com/M108754557T",
+      creativo:    "https://pay.hotmart.com/K108754563T",
+      profesional: "https://pay.hotmart.com/U108754579H",
+      dueno:       "https://pay.hotmart.com/T108754582P",
+      oficio:      "https://pay.hotmart.com/J108754592W",
+    },
+    url: "https://pay.hotmart.com/X108754503J",   // respaldo si un rol queda vacío
+  },
+};
+
+/* ================= DATOS DEL QUIZ ================= */
+const Q = {
+  rol: [
+    {v:"ventas", ic:"🤝", t:"Ventas / comercial"},
+    {v:"marketing", ic:"📣", t:"Marketing, redes o contenido"},
+    {v:"admin", ic:"🗂️", t:"Administración, oficina o finanzas"},
+    {v:"soporte", ic:"🎧", t:"Atención al cliente"},
+    {v:"creativo", ic:"🎨", t:"Diseño, foto, video o creativo"},
+    {v:"profesional", ic:"⚖️", t:"Servicio profesional (abogado, contador, consultor)"},
+    {v:"dueno", ic:"🚀", t:"Emprendedor / dueño de negocio"},
+    {v:"oficio", ic:"🛠️", t:"Oficio o servicio presencial"},
+  ],
+  tareas: [
+    {v:"correos", ic:"📧", t:"Responder correos y mensajes"},
+    {v:"contenido", ic:"✍️", t:"Escribir textos, posts o propuestas"},
+    {v:"reportes", ic:"📊", t:"Hojas de cálculo, reportes o datos"},
+    {v:"investigar", ic:"🔎", t:"Buscar información o investigar"},
+    {v:"reuniones", ic:"👥", t:"Reuniones y juntas"},
+    {v:"llamadas", ic:"📞", t:"Llamadas o atención a clientes"},
+    {v:"disenar", ic:"🖼️", t:"Diseñar o editar imágenes/video"},
+    {v:"estrategia", ic:"🧭", t:"Planear, decidir y dirigir"},
+    {v:"manual", ic:"✋", t:"Trabajo físico o presencial"},
+  ],
+  ingreso: [
+    {v:"salario", ic:"💼", t:"Salario fijo en una empresa"},
+    {v:"comision", ic:"💸", t:"Comisiones o ventas"},
+    {v:"freelance", ic:"🧑‍💻", t:"Vendo mis servicios (freelance)"},
+    {v:"productos", ic:"📦", t:"Mi negocio vende productos"},
+    {v:"servicios", ic:"🏢", t:"Mi negocio vende servicios con equipo"},
+  ],
+  valor: [
+    {v:"relaciones", ic:"❤️", t:"Relaciones y confianza con clientes"},
+    {v:"criterio", ic:"🧠", t:"Criterio y toma de decisiones"},
+    {v:"creatividad", ic:"💡", t:"Creatividad e ideas nuevas"},
+    {v:"experto", ic:"🎓", t:"Conocimiento técnico especializado"},
+    {v:"ejecucion", ic:"⚡", t:"Hacer que las cosas pasen rápido"},
+    {v:"liderazgo", ic:"🧑‍🤝‍🧑", t:"Liderar y formar equipos"},
+  ],
+  uso: [
+    {v:"nunca", ic:"😶", t:"Nunca la he usado"},
+    {v:"probe", ic:"🤏", t:"La probé un par de veces"},
+    {v:"ocasional", ic:"💬", t:"Uso ChatGPT/Claude de vez en cuando"},
+    {v:"diario", ic:"📅", t:"La uso todos los días"},
+    {v:"automatizo", ic:"🤖", t:"Tengo procesos automatizados con IA"},
+  ],
+};
+
+// Exposición = qué tanto de esa tarea ya puede hacer la IA hoy. hrs = horas/semana recuperables (estimado conservador)
+const TASK = {
+  correos:   {exp:90, hrs:4, can:"redactar, resumir y responder correos en segundos",
+    prompt:"Actúa como mi asistente ejecutivo. Te pego los correos/mensajes que recibí hoy:\n\n[PEGA AQUÍ]\n\n1) Resume cada uno en una línea.\n2) Dime cuáles requieren acción hoy.\n3) Redacta una respuesta corta para cada uno con mi tono: directo, amable y profesional."},
+  contenido: {exp:85, hrs:5, can:"escribir borradores de posts, propuestas y textos de venta",
+    prompt:"Eres un copywriter experto en {ROL}. Mi cliente ideal es: [DESCRÍBELO].\n\nDame 10 ideas de contenido que respondan sus dudas más comunes, y escribe completo el post de la mejor idea con un gancho fuerte en la primera línea y un llamado a la acción al final."},
+  reportes:  {exp:85, hrs:4, can:"analizar datos, armar fórmulas y convertir números en conclusiones",
+    prompt:"Te pego los datos de mi reporte (puedes copiarlos directo de Excel):\n\n[PEGA AQUÍ]\n\n1) Dime las 3 conclusiones más importantes.\n2) Señala cualquier dato raro o preocupante.\n3) Escríbelo como un resumen de 5 líneas para mi jefe/socio."},
+  investigar:{exp:90, hrs:3, can:"investigar, comparar opciones y resumir información",
+    prompt:"Necesito investigar: [TEMA].\n\nDame un resumen claro en 10 puntos, las 3 opciones o enfoques principales con pros y contras en una tabla, y tu recomendación para alguien que trabaja en {ROL}."},
+  reuniones: {exp:60, hrs:2, can:"tomar notas, resumir reuniones y sacar pendientes",
+    prompt:"Te paso mis notas (o la transcripción) de la reunión:\n\n[PEGA AQUÍ]\n\nDame: 1) resumen en 5 puntos, 2) decisiones tomadas, 3) tareas con responsable y fecha, 4) un correo de seguimiento listo para enviar."},
+  llamadas:  {exp:50, hrs:2, can:"preparar guiones, responder preguntas frecuentes y dar seguimiento",
+    prompt:"Trabajo en {ROL}. Estas son las 10 preguntas/objeciones que más me hacen los clientes:\n\n[LÍSTALAS]\n\nEscribe la mejor respuesta para cada una: corta, empática y que acerque al cliente a comprar. Luego arma un mensaje de seguimiento para quien no respondió en 3 días."},
+  disenar:   {exp:70, hrs:3, can:"generar imágenes, variaciones, guiones de video y conceptos visuales",
+    prompt:"Soy {ROL}. Tengo este proyecto: [DESCRÍBELO].\n\nPropón 5 conceptos visuales distintos (estilo, paleta, composición, referencia) y para el mejor escríbeme un prompt detallado listo para usar en un generador de imágenes."},
+  estrategia:{exp:35, hrs:2, can:"funcionar como consejero que cuestiona tus ideas y analiza escenarios",
+    prompt:"Actúa como un consultor de negocios exigente. Esta es la decisión que estoy evaluando:\n\n[DESCRÍBELA]\n\nHazme las 5 preguntas difíciles que debería responder antes de decidir, enumera los riesgos que no estoy viendo y propón 2 alternativas."},
+  manual:    {exp:15, hrs:1, can:"organizar tu agenda, cotizar y atender mensajes mientras trabajas",
+    prompt:"Tengo un negocio/oficio de {ROL}. Ayúdame a crear: 1) una plantilla de cotización profesional, 2) 5 respuestas rápidas para WhatsApp a las preguntas que más me hacen, y 3) un mensaje para pedir reseñas a clientes satisfechos."},
+};
+
+const ROLE = {
+  ventas:"ventas", marketing:"marketing y contenido", admin:"administración y finanzas", soporte:"atención al cliente",
+  creativo:"diseño y producción creativa", profesional:"servicios profesionales", dueno:"un negocio propio", oficio:"un oficio o servicio presencial",
+};
+const EXT_TITLE = {
+  ventas:"Venta digital con IA: CRM, LinkedIn, presentaciones y propuestas en línea",
+  marketing:"Producción visual con IA: gráficos, imágenes y video",
+  admin:"Excel, documentos y automatizaciones con IA",
+  soporte:"Atención al cliente 24/7 con IA",
+  creativo:"Flujo creativo profesional con IA",
+  profesional:"Investigación, documentos y despacho con IA",
+  dueno:"Tu negocio operado con IA",
+  oficio:"Más clientes, menos papeleo",
+};
+const USE_RISK = {nunca:25, probe:20, ocasional:13, diario:6, automatizo:2};
+const VALUE = {
+  relaciones:{t:"Relaciones y confianza", m:"La IA puede escribir el mensaje, pero la gente le compra a quien confía. Usa la IA para liberar horas de tareas repetitivas y dedícalas a conversaciones reales con clientes."},
+  criterio:{t:"Criterio y decisiones", m:"La IA genera opciones; tú decides cuál es la correcta. Quien sabe dirigir a la IA con buen criterio vale el triple. Úsala como tu analista, no como tu jefe."},
+  creatividad:{t:"Creatividad", m:"La IA produce volumen; tú pones el gusto y la idea original. Úsala para explorar 20 versiones en minutos y quédate tú con la mejor."},
+  experto:{t:"Conocimiento especializado", m:"Tu experiencia es lo que hace que la IA dé respuestas útiles en vez de genéricas. Combinadas, haces en una hora lo que antes te tomaba un día."},
+  ejecucion:{t:"Ejecución", m:"Si ya eres rápido, la IA te vuelve imparable: delega borradores, investigación y seguimiento, y concéntrate en cerrar."},
+  liderazgo:{t:"Liderazgo", m:"Los líderes que entienden la IA rediseñan cómo trabaja su equipo. Los que no, son rediseñados. Empieza por usarla tú para dar el ejemplo."},
+};
+const INCOME = {
+  salario:"Con salario fijo, tu riesgo es que tu empresa descubra que alguien con IA hace tu trabajo en la mitad del tiempo. Tu jugada: ser tú esa persona.",
+  comision:"En comisiones, cada hora que la IA te ahorra en seguimiento y propuestas es una hora más hablando con clientes — directamente más dinero.",
+  freelance:"Como freelance, tus clientes ya están probando hacer con IA lo que te pagaban a ti. Tu ventaja: entregar más rápido y con más valor usando IA tú mismo.",
+  productos:"En un negocio de productos, la IA puede escribir tus descripciones, anuncios y atención al cliente. Tu competencia ya lo está haciendo.",
+  servicios:"En un negocio de servicios con equipo, la IA puede reducir horas operativas de cada persona. Quien lo implemente primero gana margen.",
+};
+
+/* ================= LÓGICA ================= */
+const A = {rol:null, tareas:[], ingreso:null, valor:null, uso:null};
+const TOTAL = 6;
+document.getElementById("brandName").textContent = CONFIG.brand;
+document.getElementById("privacyLink").href = CONFIG.privacyUrl;
+
+document.querySelectorAll(".opts").forEach(box=>{
+  const key = box.dataset.q, multi = box.dataset.type==="multi", max = +box.dataset.max||99;
+  const btn = box.parentElement.querySelector(".btn");
+  Q[key].forEach(o=>{
+    const b = document.createElement("button");
+    b.type="button"; b.className="opt"; b.innerHTML=`<span class="ic">${o.ic}</span><span>${o.t}</span>`;
+    b.onclick=()=>{
+      if(multi){
+        const i=A[key].indexOf(o.v);
+        if(i>-1){A[key].splice(i,1);b.classList.remove("sel")}
+        else if(A[key].length<max){A[key].push(o.v);b.classList.add("sel")}
+        btn.disabled=A[key].length===0;
+      }else{
+        box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+        b.classList.add("sel"); A[key]=o.v; btn.disabled=false;
+        setTimeout(()=>btn.click(),220);   // auto-avance en preguntas de una opción
+      }
+    };
+    box.appendChild(b);
+  });
+});
+
+function go(n){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", +s.dataset.step===n));
+  document.getElementById("prog").style.width = Math.min(n,TOTAL)/TOTAL*100+"%";
+  document.getElementById("stepLabel").textContent = n>=1&&n<=5 ? `${n}/5` : "";
+  window.scrollTo({top:0,behavior:"smooth"});
+  track("step_"+n);
+}
+
+function compute(){
+  const ts = A.tareas.map(t=>TASK[t]);
+  const avg = ts.reduce((s,t)=>s+t.exp,0)/ts.length;
+  const score = Math.max(5, Math.min(98, Math.round(avg*0.75 + USE_RISK[A.uso])));
+  const hrs = ts.reduce((s,t)=>s+t.hrs,0);
+  const top = [...A.tareas].sort((a,b)=>TASK[b].exp-TASK[a].exp)[0];
+  const lvl = score>=65 ? {t:"Exposición ALTA", c:"var(--danger)"} : score>=40 ? {t:"Exposición MEDIA", c:"var(--warn)"} : {t:"Exposición BAJA", c:"var(--ok)"};
+  return {score, hrs, top, lvl};
+}
+
+function utm(){ const p=new URLSearchParams(location.search), o={}; ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(k=>{if(p.get(k))o[k]=p.get(k)}); return o; }
+function track(ev){ try{ if(window.fbq) fbq("trackCustom",ev); if(window.gtag) gtag("event",ev);}catch(e){} }
+
+document.getElementById("leadForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const nombre=document.getElementById("nombre").value.trim();
+  const email=document.getElementById("email").value.trim();
+  const tel=document.getElementById("tel").value.trim();
+  const err=document.getElementById("err");
+  if(nombre.length<2){err.textContent="Escribe tu nombre.";return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){err.textContent="Revisa tu correo, parece incompleto.";return}
+  if(tel && tel.replace(/\D/g,"").length<8){err.textContent="Revisa tu número o déjalo vacío.";return}
+  err.textContent="";
+  const r = compute();
+  const lead = {
+    nombre, email, telefono:tel,
+    consentimiento_email:document.getElementById("optEmail").checked,
+    consentimiento_sms:!!tel && document.getElementById("optSms").checked,
+    rol:A.rol, tareas:A.tareas.join(", "), ingreso:A.ingreso, valor_humano:A.valor, uso_ia:A.uso,
+    indice_exposicion:r.score, nivel:r.lvl.t, horas_recuperables:r.hrs, tarea_prioritaria:r.top,
+    fecha:new Date().toISOString(), ...utm(), origen:location.href,
+  };
+  go(7);
+  const msgs=["Analizando tus respuestas…","Comparando tus tareas con lo que la IA ya hace…","Armando tu plan de acción…"];
+  let i=0; const iv=setInterval(()=>{i=(i+1)%msgs.length;document.getElementById("loadingTxt").textContent=msgs[i]},900);
+  await sendLead(lead);
+  await new Promise(res=>setTimeout(res,2600));
+  clearInterval(iv);
+  renderResult(nombre, r);
+  go(8);
+  track("Lead"); try{ if(window.fbq) fbq("track","Lead"); }catch(e){}
+});
+
+async function sendLead(lead){
+  try{ const all=JSON.parse(localStorage.getItem("leads_ia")||"[]"); all.push(lead); localStorage.setItem("leads_ia",JSON.stringify(all)); }catch(e){}
+  if(!CONFIG.webhookUrl){ console.info("[MODO PRUEBA] Lead capturado:", lead); return; }
+  try{
+    // no-cors: Apps Script responde con una redirección que el navegador no deja leer; el lead sí llega.
+    await fetch(CONFIG.webhookUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(lead),keepalive:true});
+  }catch(e){ console.warn("No se pudo enviar el lead", e); }
+}
+
+// Link de pago del rol + origen de la venta para el reporte de Hotmart (sck y UTMs). Sin datos personales en la URL.
+function checkoutUrl(){
+  const base = (CONFIG.offer.urlsPorRol||{})[A.rol] || CONFIG.offer.url;
+  if(/PEGA-AQUI/.test(base)) console.warn("[CONFIG] Falta el link de Hotmart para el rol:", A.rol);
+  try{
+    const u = new URL(base), q = utm();
+    u.searchParams.set("sck", ["quiz", A.rol, q.utm_source||"directo"].join("_"));
+    Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));
+    return u.toString();
+  }catch(e){ return base; }
+}
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderResult(nombre, r){
+  const rol = ROLE[A.rol], t = TASK[r.top], v = VALUE[A.valor];
+  const prompt = t.prompt.replaceAll("{ROL}", rol);
+  const canList = A.tareas.map(k=>`<li><b>${Q.tareas.find(x=>x.v===k).t}:</b> la IA ya puede ${TASK[k].can}.</li>`).join("");
+  const name = esc(nombre.split(" ")[0]);
+  document.getElementById("result").innerHTML = `
+    <div class="qnum">Tu diagnóstico, ${name}</div>
+    <h2 style="margin-bottom:16px">Esto es lo que encontramos</h2>
+
+    <div class="meter">
+      <div class="small">Índice de exposición a la IA</div>
+      <div class="big" style="color:${r.lvl.c}">${r.score}</div>
+      <div class="lvl" style="color:${r.lvl.c}">${r.lvl.t}</div>
+      <div class="bar"><b id="dot" style="left:0%"></b></div>
+      <div class="scale"><span>Protegido</span><span>En riesgo</span></div>
+    </div>
+
+    <div class="block">
+      <h3>⚠️ Lo que la IA ya puede hacer de tu día</h3>
+      <ul>${canList}</ul>
+      <p style="margin-top:10px">${INCOME[A.ingreso]}</p>
+    </div>
+
+    <div class="block">
+      <h3>⏱️ Podrías recuperar ~${r.hrs} horas por semana</h3>
+      <p>Eso son unas <b>${r.hrs*4} horas al mes</b> que hoy gastas en tareas que una IA bien usada hace en minutos. Cada semana sin aprender esto es tiempo (y dinero) que no regresa.</p>
+    </div>
+
+    <div class="block">
+      <h3>🛡️ Tu ventaja humana: ${v.t}</h3>
+      <p>${v.m}</p>
+      <p style="margin-top:10px"><b>La IA no te va a reemplazar. Te va a reemplazar alguien que sepa usar la IA.</b></p>
+    </div>
+
+    <div class="block hl">
+      <h3>🎯 Tu acción para HOY (10 minutos)</h3>
+      <ol class="steps">
+        <li>Abre ChatGPT, Claude o Gemini (la versión gratis funciona).</li>
+        <li>Copia este prompt, cambia lo que está entre [corchetes] y pégalo.</li>
+        <li>Mide cuánto tiempo te ahorró vs. hacerlo tú. Ese es tu primer “wow”.</li>
+      </ol>
+      <div class="prompt" id="promptTxt">${esc(prompt)}</div>
+      <button class="copy" id="copyBtn">📋 Copiar prompt</button>
+    </div>
+
+    <div class="block">
+      <h3>🤖 La IA en 30 segundos</h3>
+      <p>Piensa en la IA como un asistente brillante que nunca duerme, pero que <b>no conoce tu trabajo</b>. Mientras mejor le expliques quién eres, qué necesitas y con qué tono, mejor trabaja. La fórmula: <b>Rol + Contexto + Tarea + Formato</b>. Eso es todo lo que hiciste en el prompt de arriba.</p>
+    </div>
+
+    <div class="offer">
+      <div class="small" style="color:var(--accent);font-weight:600">SIGUIENTE PASO · SOLO PARA QUIENES TERMINARON EL DIAGNÓSTICO</div>
+      <h3>${esc(CONFIG.offer.name)} para ${rol}</h3>
+      <p class="small" style="font-size:14px;color:#d6d6de">Deja de improvisar. Los prompts, flujos y plantillas exactos para que la IA haga tus tareas repetitivas desde esta semana:</p>
+      <ul style="padding-left:18px;margin-top:10px;font-size:14px;line-height:1.7;color:#d6d6de">
+        <li>+50 prompts probados para ${rol}</li>
+        <li>Plan de 7 días: de cero a usar IA a diario</li>
+        <li>3 automatizaciones para ahorrar horas cada semana</li>
+        <li>Guía PDF + checklist imprimible</li>
+      </ul>
+      <div class="price">${esc(CONFIG.offer.price)} <span class="mxn">${esc(CONFIG.offer.priceMxn)}</span></div>
+      ${CONFIG.offer.anchor?`<div class="small" style="margin-bottom:4px">Antes <s>${esc(CONFIG.offer.anchor)}</s></div>`:""}
+      <div class="small">Pago único · Acceso inmediato</div>
+      <a class="btn" id="offerBtn" href="${esc(checkoutUrl())}" target="_blank" rel="noopener">Quiero mi kit →</a>
+    </div>
+
+    <p class="small" style="text-align:center">📬 Revisa tu correo: cada semana te llegan las novedades de IA que sí importan para tu trabajo. Síguenos en ${esc(CONFIG.instagram)}.</p>
+    <p class="small" style="text-align:center;margin-top:10px;opacity:.7">El índice y las horas son estimados orientativos basados en tus respuestas.</p>
+  `;
+  setTimeout(()=>{const d=document.getElementById("dot"); if(d) d.style.left=r.score+"%"},150);
+  document.getElementById("copyBtn").onclick=async()=>{
+    try{ await navigator.clipboard.writeText(prompt); document.getElementById("copyBtn").textContent="✅ ¡Copiado!"; }
+    catch(e){ const s=getSelection(),rg=document.createRange(); rg.selectNodeContents(document.getElementById("promptTxt")); s.removeAllRanges(); s.addRange(rg); }
+    track("copy_prompt");
+  };
+  document.getElementById("offerBtn").onclick=()=>{ track("InitiateCheckout"); try{ if(window.fbq) fbq("track","InitiateCheckout"); }catch(e){} };
+}
+</script>
+</body>
+</html>
